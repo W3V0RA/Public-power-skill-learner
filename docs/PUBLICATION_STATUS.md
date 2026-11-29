@@ -117,3 +117,10 @@ Anyone copying this project should start with `README.md`, `docs/IMPLEMENTATION.
 - Privacy review: heuristic scan and manual review found no private learner, venture, repository, person, email, credential, private URL, financial, customer, or proprietary implementation detail.
 - Practice status: **PENDING**.
 - Next lesson: **#035**, unless a newer verified output exists.
+
+
+### Skill #034 final readback
+
+- Public curriculum PR #15 merged as `7b8cfbfa8d276cac5bb648e8f59e2648a16d0529` after final-head public learner checks run `46210433667` succeeded.
+- Retained branch `skill/034-rank-biased-retrieval-drift-gates` remains at `ba3d4e6e829dca1dda3efdcc77747a97bf732aa7`.
+- Lesson blob `ba7b292ed6b0a1efa646beca7f632ba6c5df9f7d` and index blob `c4921d0c358fffa40c840fcc24be0e21b1ef7068` were read back from `main`; practice remains **PENDING**.
