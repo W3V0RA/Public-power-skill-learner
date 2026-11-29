@@ -104,3 +104,16 @@ Anyone copying this project should start with `README.md`, `docs/IMPLEMENTATION.
 - Public curriculum PR #14 merged as `40dfebecd04f435ca5c95f6a9222b08f22d81a9b` after public learner checks run `45920928098` succeeded.
 - The retained branch `skill/033-minimum-detectable-effect-contracts` remains at `a711e8c5cb3b032b1cab8b5721d24464a2bee44f`.
 - Lesson and index were read back from `main`; practice remains **PENDING**.
+
+
+## Skill #034 continuation
+
+- Lesson: **Rank-Biased Retrieval Drift Gates** (2026-11-28).
+- Retained branch: `skill/034-rank-biased-retrieval-drift-gates`; initial lesson commit `a589fe8809bba104f4db703cce26f6af718fdce0`.
+- Public curriculum pull request: #15.
+- Public edition: independently authored with generic product-search examples.
+- Public lesson SHA-256: `db669c4db32a3bbc38046e28a381ad75a1489e9fcfd899e25e2c5f8934c91625`.
+- Public learner checks run `46210382616`: **success** on the pre-receipt head; final-head checks must also pass before merge.
+- Privacy review: heuristic scan and manual review found no private learner, venture, repository, person, email, credential, private URL, financial, customer, or proprietary implementation detail.
+- Practice status: **PENDING**.
+- Next lesson: **#035**, unless a newer verified output exists.
