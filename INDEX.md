@@ -55,4 +55,6 @@ All lesson scenarios are generic, fictional and independently adapted for the pu
 
 | 34 | [Rank-Biased Retrieval Drift Gates](lessons/034-rank-biased-retrieval-drift-gates/lesson.md) | `skill/034-rank-biased-retrieval-drift-gates` | Educational, not practiced |
 
+| 35 | [Anytime-Valid E-Process Monitoring](lessons/035-anytime-valid-e-process-monitoring/lesson.md) | `skill/035-anytime-valid-e-process-monitoring` | Educational, not practiced |
+
 Each branch retains its own lesson. This public index is a curriculum, not a release log for anyone’s private projects. Start with the [interview](docs/INTERVIEW.md) or the local `python3 scripts/interview.py` command.
