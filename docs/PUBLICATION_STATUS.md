@@ -124,3 +124,14 @@ Anyone copying this project should start with `README.md`, `docs/IMPLEMENTATION.
 - Public curriculum PR #15 merged as `7b8cfbfa8d276cac5bb648e8f59e2648a16d0529` after final-head public learner checks run `46210433667` succeeded.
 - Retained branch `skill/034-rank-biased-retrieval-drift-gates` remains at `ba3d4e6e829dca1dda3efdcc77747a97bf732aa7`.
 - Lesson blob `ba7b292ed6b0a1efa646beca7f632ba6c5df9f7d` and index blob `c4921d0c358fffa40c840fcc24be0e21b1ef7068` were read back from `main`; practice remains **PENDING**.
+
+
+## Skill #035 continuation
+
+- Lesson: **Anytime-Valid E-Process Monitoring** (2026-11-30).
+- Retained branch: `skill/035-anytime-valid-e-process-monitoring`.
+- Public edition: independently authored with generic experimentation examples.
+- Public lesson SHA-256: `15401b7c77c787c8bbda168872facbb81f3aa2e2e83edfad887ab09714908ecc`.
+- Privacy review: heuristic scan and manual review found no private learner, venture, repository, person, customer, email, credential, private URL, financial, or proprietary implementation detail.
+- Practice status: **PENDING**.
+- Next lesson: **#036**, unless a newer verified output exists.
