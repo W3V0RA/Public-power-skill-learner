@@ -142,3 +142,14 @@ Anyone copying this project should start with `README.md`, `docs/IMPLEMENTATION.
 - Public curriculum PR #16 merged as `c806cefb9e9fd24af4ab3684571c32b0f951ddd2` after public learner checks run `46551516752` succeeded.
 - Retained branch `skill/035-anytime-valid-e-process-monitoring` remains present.
 - Lesson blob `2c4692603caf406dfa738ec44946692bfbe2598c` and index blob `60aa2325a45d88a815efbb9546cc1c6f5abec7cd` were read back from `main`; practice remains **PENDING**.
+
+
+## Skill #036 continuation
+
+- Lesson: **Content-Addressed Evaluation Receipts** (2026-12-02).
+- Retained branch: `skill/036-content-addressed-evaluation-receipts`.
+- Public edition: independently authored with generic evaluation examples.
+- Public lesson SHA-256: `6123d63f8363ef42199dd2bb9c0b156175ddc92d047f8d4eaf9c0b4961b1d211`.
+- Privacy review: heuristic scan and manual review found no private learner, venture, repository, person, customer, email, credential, private URL, financial or proprietary implementation detail.
+- Practice status: **PENDING**.
+- Next lesson: **#037**, unless a newer verified output exists.
