@@ -59,4 +59,6 @@ All lesson scenarios are generic, fictional and independently adapted for the pu
 
 | 36 | [Content-Addressed Evaluation Receipts](lessons/036-content-addressed-evaluation-receipts/lesson.md) | `skill/036-content-addressed-evaluation-receipts` | Educational, not practiced |
 
+| 37 | [Blast-Radius-Constrained Dependency Remediation](lessons/037-blast-radius-constrained-dependency-remediation/lesson.md) | `skill/037-blast-radius-constrained-dependency-remediation` | Educational, not practiced |
+
 Each branch retains its own lesson. This public index is a curriculum, not a release log for anyone’s private projects. Start with the [interview](docs/INTERVIEW.md) or the local `python3 scripts/interview.py` command.
