@@ -160,3 +160,14 @@ Anyone copying this project should start with `README.md`, `docs/IMPLEMENTATION.
 - Public curriculum PR #17 merged as `c9a182fae95cf94eec2eed9b30aef6d1471c5c0d` after public learner checks run `47008483960` succeeded.
 - Lesson blob `d26774fd00bd4cdf57a561818350d8f7f8a1d7b1` and index blob `68d331e0890b7256da43b167847fb5164c714e96` were read back from `main`; the same lesson blob was read back from the retained numbered branch.
 - The public lesson remains independently generalized; practice remains **PENDING**.
+
+
+## Skill #037 continuation
+
+- Lesson: **Blast-Radius-Constrained Dependency Remediation** (2026-12-04).
+- Retained branch: `skill/037-blast-radius-constrained-dependency-remediation`.
+- Public edition: independently authored with generic dependency examples.
+- Public lesson SHA-256: `dedb1c7bbb41ac4af362e9b2cf18b5622c542400e6da6df7ba39efc2823dc86c`.
+- Privacy review: heuristic and manual review found no private learner, venture, repository, person, customer, email, credential, private URL, financial or proprietary implementation detail.
+- Practice status: **PENDING**.
+- Next lesson: **#038**, unless a newer verified output exists.
