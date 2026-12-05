@@ -171,3 +171,10 @@ Anyone copying this project should start with `README.md`, `docs/IMPLEMENTATION.
 - Privacy review: heuristic and manual review found no private learner, venture, repository, person, customer, email, credential, private URL, financial or proprietary implementation detail.
 - Practice status: **PENDING**.
 - Next lesson: **#038**, unless a newer verified output exists.
+
+
+### Skill #037 final readback
+
+- Public curriculum PR #18 merged as `4aac870d1561052fd01c41c3d2a2f2f6d00a1072` after public learner checks run `47459682649` succeeded.
+- Lesson blob `6f17f9a39879e18a7f63c58b95c2d6fe23fd2d2d` and index blob `0d1631d1158afdb0c618a96c5aa847aa8dc819f0` were read back from `main`; the same lesson blob was read back from the retained numbered branch.
+- Public content remains independently generalized; practice remains **PENDING**.
