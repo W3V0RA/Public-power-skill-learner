@@ -178,3 +178,13 @@ Anyone copying this project should start with `README.md`, `docs/IMPLEMENTATION.
 - Public curriculum PR #18 merged as `4aac870d1561052fd01c41c3d2a2f2f6d00a1072` after public learner checks run `47459682649` succeeded.
 - Lesson blob `6f17f9a39879e18a7f63c58b95c2d6fe23fd2d2d` and index blob `0d1631d1158afdb0c618a96c5aa847aa8dc819f0` were read back from `main`; the same lesson blob was read back from the retained numbered branch.
 - Public content remains independently generalized; practice remains **PENDING**.
+
+
+## Skill #038 final readback
+
+- Lesson: **State-Delta Contracts for Browser Agents** (2026-12-12).
+- Public curriculum PR #19 merged as `c02a91860a575a1d11a26c08f17b318ef9fa0e5b` after Public learner checks run `49049261823` succeeded.
+- Retained branch: `skill/038-state-delta-contracts-browser-agents`.
+- Main and retained branch read back lesson blob `6429aa906f831dd5cd8007c9a76c565e06a8237a`; main index blob is `6210c1d3262df3c947c8faac7bb478ca97a617a6`.
+- Public content was independently authored with generic workflows. A separate complete-diff scan found no private venture, repository, person, customer, financial, commit or private-link terms.
+- Practice remains **PENDING**. Next lesson: **#039**, unless a newer verified output exists.
