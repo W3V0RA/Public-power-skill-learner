@@ -1,167 +1,148 @@
-# 2026-12-14 | AI Power Skill #39 | Atomic Memory Distillation with Expiry
+# 2026-12-16 | AI Power Skill #40 | Path-Leased Worktrees for Multi-Agent Coding
 
-**Category:** Memory and knowledge systems; context engineering
+**Category:** Coding agents; multi-agent systems; verification and guardrails
 
-**Learning status:** PENDING until a learner completes the exercises with evidence.
+**Practice status:** PENDING / UNVERIFIED until the learner supplies evidence.
 
-## What the capability is
+## The capability
 
-Atomic Memory Distillation with Expiry converts long conversations or project logs into small, independently maintainable memory records. Each record contains one claim, the scope where it applies, a source, a validity or review date, a status, and a way to supersede or delete it.
+Path-Leased Worktrees let several coding agents work on one repository without sharing a mutable folder or silently claiming the same code.
 
-The goal is not to remember everything. It is to preserve raw evidence and promote only the few claims that will improve later decisions.
+The coordinator pins one base commit, creates one branch and one Git worktree per agent, and grants each agent a time-bounded claim over explicit repository paths. Before dispatch, a validator compares those claims with Git's actual worktree inventory and rejects duplicate branches, duplicate worktrees, expired claims, wrong branch bindings, unlocked worktrees and overlapping path scopes.
 
 ```json
 {
-  "subject_scope": "product:fictional-app/offer:starter",
-  "kind": "semantic",
-  "claim": "The starter offer includes diagnosis but not implementation.",
-  "source_refs": ["decision:2026-12-14"],
-  "valid_from": "2026-12-14",
-  "review_on": "2027-01-15",
-  "confidence": "confirmed",
-  "status": "active",
-  "supersedes": null,
-  "access_class": "internal"
+  "agent": "backend-agent",
+  "branch": "refs/heads/agent/backend",
+  "worktree": "/home/operator/worktrees/backend",
+  "paths": ["src/backend"],
+  "expires_at": "2026-12-17T02:00:00Z"
 }
 ```
 
-Three memory types should remain distinct:
+The principle is: **delegate ownership of bounded repository state, not merely tasks described in prose.**
 
-- **Episodic:** what happened in a particular event or run.
-- **Semantic:** a reusable fact distilled from evidence.
-- **Procedural:** an instruction or rule for future behavior.
-
-The core principle is: **keep the evidence, store one claim per memory, and make forgetting explicit.**
+Git supports multiple linked worktrees and provides stable `--porcelain -z` output for machine parsing. A worktree lock protects its administrative record from pruning, movement or deletion; it is not a filesystem security boundary. [Git worktree documentation](https://git-scm.com/docs/git-worktree)
 
 ## Why it matters
 
-Narrative summaries grow stale as projects change. They can mix facts, guesses, instructions, and sensitive details into one blob. Similarity search may retrieve that blob even when only one sentence is current.
+Several agents in one terminal are not automatically a team. Without state isolation, they can edit the same files, combine unrelated commits, test different revisions or overwrite uncommitted work.
 
-Atomic records improve correction, retrieval, privacy review, and evaluation. An expired price can be retired without deleting a stable product boundary. A contradictory decision can supersede one claim without rewriting an entire profile. A failed automation run can remain episodic evidence without becoming a permanent rule.
-
-The current LangGraph memory guide distinguishes short-term, thread-scoped state from long-term memory across threads. It also separates semantic facts, episodic experiences, and procedural instructions, and notes that long histories can distract models while increasing latency and cost. [LangGraph Memory Overview](https://docs.langchain.com/oss/python/concepts/memory)
+Worktrees isolate physical directories. Path leases add logical ownership. Exact base commits make results comparable. Expiration prevents abandoned claims from blocking work forever.
 
 ## What makes it non-obvious
 
-Memory quality is mostly a **write-policy** problem, not an embedding problem.
+A branch alone does not isolate the working directory or index. A worktree alone does not prove logical ownership. A Git worktree lock does not prevent another authorized process from editing files.
 
-A vector store can retrieve similar text. It does not know whether the text is authorized, current, correctly scoped, user-confirmed, or contradicted by a later decision. The advanced step is to govern promotion from raw evidence to durable memory.
+Reliable coordination uses four layers:
 
-Use this flow:
+1. One worktree per agent.
+2. One branch per agent from one exact commit.
+3. Explicit, non-overlapping path claims with expiry.
+4. Ordered integration and combined testing on the current target head.
 
-1. Retain the raw event as evidence.
-2. Extract candidate claims.
-3. Split combined claims into atomic records.
-4. Reject secrets, one-off chatter, and data that can be safely recomputed.
-5. Add scope, source, validity, review timing, and access class.
-6. Compare with active memories in the same scope.
-7. Activate, quarantine, supersede, or expire; never silently overwrite.
+Git's `merge-tree --write-tree` can simulate a three-way merge without touching the index or working tree, but conflict-free merging still does not prove behavioral compatibility. [Git merge-tree documentation](https://git-scm.com/docs/git-merge-tree)
 
-## How advanced users work differently
+## How advanced users apply it differently
 
-| Typical approach | Advanced approach |
+| Typical use | Advanced use |
 |---|---|
-| Save a full summary | Save atomic claims linked to raw evidence |
-| Retrieve by similarity only | Filter by scope, status, access, and validity first |
-| Overwrite an old statement | Record explicit supersession and retain both sources |
-| Keep preferences forever | Add review timing based on how quickly the fact changes |
-| Mix facts and instructions | Separate semantic, episodic, and procedural records |
-| Optimize for recall alone | Track stale, conflicting, and false-memory rates |
+| Several agents share one checkout | Each agent gets a linked worktree |
+| Agents are told not to collide | Path claims are validated before dispatch |
+| Work begins from “latest” | The dispatch wave records one full base commit |
+| Worktrees are left unlocked | Lock reasons bind each worktree to an agent and run |
+| Assignments stay open indefinitely | Claims carry timezone-aware expiry |
+| First finisher merges first | Integration order is chosen from current evidence |
+| A clean merge is considered complete | Combined tests and policy checks run on the exact integrated head |
 
-## A promotion contract
+Dependency locks, migrations, generated clients, shared schemas and continuous-integration configuration are choke points. Keep them coordinator-owned unless a task explicitly leases them.
 
-A candidate becomes active only if it is:
+## Practical coordination contract
 
-- reusable in a later task;
-- atomic, with one truth condition;
-- grounded in an inspectable source;
-- scoped to the correct user, project, account, or workflow;
-- time-bounded by a review date or a documented stability reason;
-- free of secrets and unnecessary personal data;
-- checked against active memories in the same scope; and
-- authorized for storage and future retrieval.
+Before dispatch, record:
 
-A useful decision rule is:
+- exact base commit;
+- unique agent, branch and absolute worktree path;
+- normalized repository-relative path scopes;
+- expiration with timezone;
+- lock reason naming the agent;
+- acceptance tests and return evidence; and
+- coordinator ownership of merge, approval and rollback.
 
-\[
-\text{promotion value} = \text{future reuse} \times \text{decision impact} - \text{staleness risk} - \text{privacy cost}
-\]
+After return, require:
 
-When the negative terms cannot be controlled, leave the item as evidence or discard the candidate.
+- exact branch head;
+- changed paths;
+- tests actually run;
+- failures and skipped checks;
+- evidence produced; and
+- any uncommitted changes.
 
-## Where to use it immediately
+## Immediate applications
 
-- **Sales:** keep qualification rules and offer boundaries separate from volatile budget or timing claims.
-- **Product work:** remember approved decisions while preserving the experiments that produced them.
-- **Research:** store a conclusion separately from its sources and review it when the source becomes stale.
-- **Automation:** treat run results as episodic evidence; promote a procedural rule only after review.
-- **Personal productivity:** end a work session with at most five candidate memories rather than another long recap.
+### Multi-agent command-line session
+
+Use one coordinator terminal and separate linked worktrees for backend implementation, frontend work and test or documentation work. Select roles from the actual task rather than permanently ranking models.
+
+### Product repository
+
+Lease narrow feature paths while keeping lockfiles, migrations and cross-service contracts with one integration owner.
+
+### Small company operations
+
+Use the pattern when application code, automation configuration and evaluation fixtures are naturally separable. Do not add multi-agent overhead to a tiny edit.
 
 ## Tool/Plugin Opportunity
 
-A structured notes database such as Notion can hold fields for scope, claim, source, status, review date, and supersession. It requires an account connection and permission to the selected workspace or page. A concrete generic use case is an approved-offer ledger that lets a sales assistant retrieve current boundaries while excluding expired pricing.
+**Git worktrees** require no paid software. They share one repository's object database while providing isolated working directories.
 
-A searchable file library can retain the source decision records. It is an evidence layer, not an automatic truth engine; expiry and contradiction handling still require an explicit policy.
+**GitHub integration** can provide remote branch, pull-request, workflow and commit evidence after workers finish. It cannot observe uncommitted local changes.
+
+**Setup:** install Git and each coding agent's command-line interface. Containers are optional and unrelated to worktree isolation.
 
 ## Practice reps
 
-### Rep 1 — Atomize one summary
+### Rep 1 — Two isolated worktrees
 
-Take a fictional meeting summary and extract no more than five claims. Give each a subject scope, source, kind, review date, and status. Split any claim containing two independent facts.
+Create two branches and worktrees from the same commit. Lock both with reasons naming their agents.
 
-**Pass condition:** one claim can be invalidated without editing another.
+**Pass:** the NUL-delimited porcelain inventory shows distinct paths and branches with the same base.
 
-### Rep 2 — Process a contradiction
+### Rep 2 — Collision rejection
 
-Start with an active memory: “The starter plan includes setup.” Add a later approved decision: “The starter plan is advisory only.” Preserve both sources, supersede the first memory, and activate the second.
+Claim `src/backend` for one agent and `src/backend/api.py` for another.
 
-**Pass condition:** current retrieval returns only the active claim, while an audit reconstructs the change.
+**Pass:** validation rejects dispatch before edits begin.
 
-### Rep 3 — Apply it to a real project
+### Rep 3 — Real small change
 
-Extract ten candidate memories from a project you are authorized to use. Promote at most four. Include one stable boundary, one volatile fact with a near review date, one quarantined inference, and one rejected candidate with a reason.
+Split one low-risk repository change between two agents. Keep shared lockfiles coordinator-owned.
 
-**Pass condition:** every active record is sourced, scoped, non-secret, and reviewable.
+**Pass:** both returns remain in scope and independently reviewable.
 
-### Rep 4 — Retrieval capstone
+### Rep 4 — Integration capstone
 
-Create a test set containing a current memory, an expired memory, a contradiction, and an unrelated cross-project record. Ask four operational questions.
+Combine schema-first assignments, quarantined worker returns and state-delta evidence. After integrating one branch, revalidate every remaining candidate against the new target head.
 
-**Pass condition:** the system answers from current in-scope records, abstains when evidence is insufficient, and cites a source for every answer.
+**Pass:** every accepted result has an owner, exact source, tests and rollback path.
 
 ## Retention check
 
-Why is a single `updated_at` timestamp insufficient? It does not distinguish when a fact was true from when the system learned or recorded it. Use validity, review timing, and supersession to preserve that difference.
+Why quarantine a worker return? Because an agent's completion statement does not prove scope compliance, evidence quality or integration authority.
 
-After an external action, should an agent write “done” into permanent memory? No. First retain the observed state change and receipt as episodic evidence. Promote a durable claim only through the memory policy.
+Where does idempotency apply? A retry must detect existing branches, worktrees and claims before creating duplicates.
 
-## Today’s challenge
+## Today's challenge
 
-In 30 minutes, build a seven-row ledger for one project: three active atomic memories, one volatile memory with a review date, one quarantined inference, one superseded claim, and one rejected candidate. Link each non-rejected row to evidence. Keep project-specific records private.
+Create two locked worktrees from one exact commit in a disposable repository. Validate non-overlapping claims, then introduce an ancestor/descendant collision and capture the expected rejection. Do not permit edits until the negative control fails closed.
 
-## Project Application Template
+## Learning ledger
 
-Record the following in your own private workspace:
-
-- **Baseline:** what memory source exists today and what errors it causes.
-- **Smallest change:** one promotion schema and one retrieval filter.
-- **Negative controls:** expired, contradictory, unrelated-scope, and secret-bearing candidates.
-- **Verification:** current in-scope retrieval succeeds; all four negative controls fail closed.
-- **Outcome:** measured result or UNVERIFIED; do not substitute publication for use.
-- **Next step:** one dependency-safe improvement and the evidence that will mark it complete.
-
-## Learning Ledger
-
-| Date | Skill | Practice | Evidence | Status | Next step |
-|---|---|---|---|---|---|
-| 2026-12-14 | Atomic Memory Distillation with Expiry | Not yet completed | None supplied | PENDING | Complete Rep 1 with fictional data |
+| Date | Capability | Practice | Evidence | Status |
+|---|---|---|---|---|
+| 2026-12-16 | Path-Leased Worktrees | Not yet performed | None supplied | PENDING |
 
 ## Sources
 
-- [LangGraph Memory Overview](https://docs.langchain.com/oss/python/concepts/memory)
-- [mypy Type Narrowing](https://mypy.readthedocs.io/en/latest/type_narrowing.html)
-- [SQLAlchemy Class Mapping API](https://docs.sqlalchemy.org/en/20/orm/mapping_api.html)
-
-## License note
-
-This lesson is original reusable educational material intended for the repository's MIT-licensed public edition. It includes no private learner record or private project history.
+- [Git worktree documentation](https://git-scm.com/docs/git-worktree)
+- [Git merge-tree documentation](https://git-scm.com/docs/git-merge-tree)
