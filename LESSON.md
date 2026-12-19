@@ -1,148 +1,212 @@
-# 2026-12-16 | AI Power Skill #40 | Path-Leased Worktrees for Multi-Agent Coding
+# 2026-12-18 | AI Power Skill #41 | Exposure-Controlled Outcome Learning
 
-**Category:** Coding agents; multi-agent systems; verification and guardrails
+**Category:** Evaluation; operational analytics; recommendation systems; organizational learning
 
-**Practice status:** PENDING / UNVERIFIED until the learner supplies evidence.
+**Practice status:** PENDING / UNVERIFIED
 
-## The capability
+## Core idea
 
-Path-Leased Worktrees let several coding agents work on one repository without sharing a mutable folder or silently claiming the same code.
+An AI recommendation should not receive credit or blame for an outcome unless the system knows whether the recommendation was shown, chosen, changed, and executed.
 
-The coordinator pins one base commit, creates one branch and one Git worktree per agent, and grants each agent a time-bounded claim over explicit repository paths. Before dispatch, a validator compares those claims with Git's actual worktree inventory and rejects duplicate branches, duplicate worktrees, expired claims, wrong branch bindings, unlocked worktrees and overlapping path scopes.
+Exposure-Controlled Outcome Learning records the sequence:
+
+`recommendation -> exposure -> decision -> execution -> outcome`
+
+The record is useful even before you train a model. It gives operators an honest picture of where recommendations succeed or fail and creates reliable material for later evaluation.
+
+## Why ordinary feedback logs mislead
+
+Suppose a system creates 200 recommendations. An interface displays 40, users approve 15, and 10 are executed. Four executed actions are followed by a desired result.
+
+Reporting “four successes” hides the operating funnel. Reporting 4/15 hides the difference between approval and execution. Reporting 4/10 may still overstate causality.
+
+The missing states matter:
+
+- A recommendation never displayed was not rejected.
+- A displayed recommendation without a decision is pending.
+- An approved recommendation that never ran is not an executed treatment.
+- A materially edited recommendation is not identical to the original.
+- An outcome after execution may still have another cause.
+
+When outcomes are observed only for cases selected by earlier decisions, the data has selective labels. When some options are displayed more often than others, naive learning can reinforce exposure bias.
+
+## The five-part record
+
+### 1. Recommendation
+
+Store an immutable identifier, the subject, the proposed action, source evidence, creation time, and a declared outcome window.
+
+### 2. Exposure
+
+Record when a person or downstream system actually received the recommendation. Generation alone is not exposure.
+
+### 3. Decision
+
+Use explicit states such as:
+
+- pending;
+- accepted;
+- edited;
+- rejected; and
+- deferred.
+
+Do not infer these from missing activity.
+
+### 4. Execution
+
+Record whether the accepted or edited action occurred. Preserve the executed version if the action changed.
+
+### 5. Outcome
+
+Append a sourced receipt with observation time, outcome type, relevant metric, and bounded attribution confidence. Include `no_observed_change` when a mature observation window closes without the target outcome.
+
+## Three denominators
+
+Advanced operators report at least three distinct rates:
+
+| Question | Denominator |
+|---|---|
+| Do users find the recommendations useful? | Recommendations actually exposed |
+| Do accepted recommendations become real work? | Accepted or edited recommendations |
+| Do executed actions correlate with results? | Executed actions with mature observation windows |
+
+Never publish a percentage without naming its denominator and window.
+
+## A practical schema
 
 ```json
 {
-  "agent": "backend-agent",
-  "branch": "refs/heads/agent/backend",
-  "worktree": "/home/operator/worktrees/backend",
-  "paths": ["src/backend"],
-  "expires_at": "2026-12-17T02:00:00Z"
+  "recommendation_id": "rec_demo_17",
+  "subject": {"type": "account", "id": "account_demo_4"},
+  "generated_at": "2026-12-18T15:00:00Z",
+  "evaluation_window_ends_at": "2027-01-18T15:00:00Z",
+  "proposed_action": "prepare a short workflow assessment",
+  "evidence": ["source_receipt_demo_2"]
 }
 ```
 
-The principle is: **delegate ownership of bounded repository state, not merely tasks described in prose.**
+After exposure:
 
-Git supports multiple linked worktrees and provides stable `--porcelain -z` output for machine parsing. A worktree lock protects its administrative record from pruning, movement or deletion; it is not a filesystem security boundary. [Git worktree documentation](https://git-scm.com/docs/git-worktree)
+```json
+{
+  "recommendation_id": "rec_demo_17",
+  "exposed_at": "2026-12-18T16:00:00Z",
+  "decision": "edited",
+  "decided_at": "2026-12-18T16:05:00Z",
+  "executed_at": "2026-12-18T16:20:00Z",
+  "executed_action": "research the workflow before preparing an assessment"
+}
+```
 
-## Why it matters
+Outcome receipt:
 
-Several agents in one terminal are not automatically a team. Without state isolation, they can edit the same files, combine unrelated commits, test different revisions or overwrite uncommitted work.
+```json
+{
+  "recommendation_id": "rec_demo_17",
+  "idempotency_key": "calendar:demo_event_8",
+  "outcome": "meeting_booked",
+  "observed_at": "2026-12-22T14:00:00Z",
+  "attribution_confidence": 0.55,
+  "evidence": [{"system": "calendar", "event": "demo_event_8"}]
+}
+```
 
-Worktrees isolate physical directories. Path leases add logical ownership. Exact base commits make results comparable. Expiration prevents abandoned claims from blocking work forever.
+Attribution confidence is an operating judgment, not proof that the recommendation caused the result.
 
-## What makes it non-obvious
+## Typical versus advanced operation
 
-A branch alone does not isolate the working directory or index. A worktree alone does not prove logical ownership. A Git worktree lock does not prevent another authorized process from editing files.
-
-Reliable coordination uses four layers:
-
-1. One worktree per agent.
-2. One branch per agent from one exact commit.
-3. Explicit, non-overlapping path claims with expiry.
-4. Ordered integration and combined testing on the current target head.
-
-Git's `merge-tree --write-tree` can simulate a three-way merge without touching the index or working tree, but conflict-free merging still does not prove behavioral compatibility. [Git merge-tree documentation](https://git-scm.com/docs/git-merge-tree)
-
-## How advanced users apply it differently
-
-| Typical use | Advanced use |
+| Typical | Advanced |
 |---|---|
-| Several agents share one checkout | Each agent gets a linked worktree |
-| Agents are told not to collide | Path claims are validated before dispatch |
-| Work begins from “latest” | The dispatch wave records one full base commit |
-| Worktrees are left unlocked | Lock reasons bind each worktree to an agent and run |
-| Assignments stay open indefinitely | Claims carry timezone-aware expiry |
-| First finisher merges first | Integration order is chosen from current evidence |
-| A clean merge is considered complete | Combined tests and policy checks run on the exact integrated head |
-
-Dependency locks, migrations, generated clients, shared schemas and continuous-integration configuration are choke points. Keep them coordinator-owned unless a task explicitly leases them.
-
-## Practical coordination contract
-
-Before dispatch, record:
-
-- exact base commit;
-- unique agent, branch and absolute worktree path;
-- normalized repository-relative path scopes;
-- expiration with timezone;
-- lock reason naming the agent;
-- acceptance tests and return evidence; and
-- coordinator ownership of merge, approval and rollback.
-
-After return, require:
-
-- exact branch head;
-- changed paths;
-- tests actually run;
-- failures and skipped checks;
-- evidence produced; and
-- any uncommitted changes.
+| Save generated answers | Preserve immutable recommendations and evidence |
+| Assume generation equals exposure | Record exposure separately |
+| Treat missing activity as rejection | Preserve pending and unexposed states |
+| Track approvals | Track edits and actual execution |
+| Save only wins | Close mature windows with explicit non-events |
+| Credit the nearest prior action | Attach evidence and cautious attribution |
+| Pool every customer | Enforce tenant-scoped references and policies |
+| Overwrite corrected outcomes | Append idempotent correction receipts |
+| Retrain immediately | Audit coverage and selection bias first |
 
 ## Immediate applications
 
-### Multi-agent command-line session
+### Sales recommendations
 
-Use one coordinator terminal and separate linked worktrees for backend implementation, frontend work and test or documentation work. Select roles from the actual task rather than permanently ranking models.
+Track which suggested accounts and next actions were displayed, selected, executed, and followed by replies, meetings, opportunities, or revenue.
 
-### Product repository
+### Support and operations
 
-Lease narrow feature paths while keeping lockfiles, migrations and cross-service contracts with one integration owner.
+Separate recommended resolutions from those the operator actually used. Record whether the issue resolved inside the declared window.
 
-### Small company operations
+### Coding agents
 
-Use the pattern when application code, automation configuration and evaluation fixtures are naturally separable. Do not add multi-agent overhead to a tiny edit.
+Treat proposed fixes as recommendations. Exposure is review, decision is approval or edit, execution is merge or deployment, and outcome is the verified change in system behavior.
+
+### Executive decisions
+
+Record the recommendation, evidence, decision, review date, and eventual result before hindsight changes the narrative.
 
 ## Tool/Plugin Opportunity
 
-**Git worktrees** require no paid software. They share one repository's object database while providing isolated working directories.
+**Existing operational database plus authorized connectors**
 
-**GitHub integration** can provide remote branch, pull-request, workflow and commit evidence after workers finish. It cannot observe uncommitted local changes.
+- **Unlocks:** recommendation records can be joined to verified events from a work tracker, calendar, communication system, payment platform, or code repository.
+- **Setup:** the database needs stable identifiers, tenant boundaries, idempotency rules, and explicit connector authorization. A new paid analytics product is not required.
+- **Concrete use case:** connect an exposed and edited account recommendation to a verified calendar booking while preserving that the relationship is attribution—not proven causation.
 
-**Setup:** install Git and each coding agent's command-line interface. Containers are optional and unrelated to worktree isolation.
+Do not ingest unrestricted connector activity. Convert relevant events into typed, source-stamped receipts.
 
 ## Practice reps
 
-### Rep 1 — Two isolated worktrees
+### Rep 1 — Label historical recommendations
 
-Create two branches and worktrees from the same commit. Lock both with reasons naming their agents.
+Select ten past recommendations and classify each as unexposed, pending, accepted, edited, rejected, deferred, executed, or outcome observed.
 
-**Pass:** the NUL-delimited porcelain inventory shows distinct paths and branches with the same base.
+**Pass:** missing activity is never automatically called rejection.
 
-### Rep 2 — Collision rejection
+### Rep 2 — Calculate three funnels
 
-Claim `src/backend` for one agent and `src/backend/api.py` for another.
+For one workflow, calculate exposure rate, execution rate among accepted/edited actions, and mature-window outcome rate.
 
-**Pass:** validation rejects dispatch before edits begin.
+**Pass:** every rate names its denominator and observation window.
 
-### Rep 3 — Real small change
+### Rep 3 — Run a real five-record ledger
 
-Split one low-risk repository change between two agents. Keep shared lockfiles coordinator-owned.
+Before acting on five current recommendations, assign identifiers and outcome windows. Record every state transition and append a sourced outcome or explicit non-event when each window matures.
 
-**Pass:** both returns remain in scope and independently reviewable.
+**Pass:** the final record distinguishes the original recommendation from any edited and executed action.
 
-### Rep 4 — Integration capstone
+### Rep 4 — Compare two policies carefully
 
-Combine schema-first assignments, quarantined worker returns and state-delta evidence. After integrating one branch, revalidate every remaining candidate against the new target head.
+Compare two recommendation strategies using only exposed cases and mature windows. Identify where exposure or execution differs before interpreting outcome rates.
 
-**Pass:** every accepted result has an owner, exact source, tests and rollback path.
+**Pass:** raw success totals alone cannot determine the winner.
 
 ## Retention check
 
-Why quarantine a worker return? Because an agent's completion statement does not prove scope compliance, evidence quality or integration authority.
+How does this extend counterfactual testing? A successful executed action still does not reveal what would have happened under another action or no action.
 
-Where does idempotency apply? A retry must detect existing branches, worktrees and claims before creating duplicates.
+How does it extend evidence-chain auditing? The outcome receipt must identify the external observation that supports the label.
 
-## Today's challenge
+How does it extend path-scoped ownership? A recommendation must be explicitly eligible to influence an outcome before it enters the learning denominator.
 
-Create two locked worktrees from one exact commit in a disposable repository. Validate non-overlapping claims, then introduce an ancestor/descendant collision and capture the expected rejection. Do not permit edits until the negative control fails closed.
+## Daily challenge
+
+Build a five-row exposure-controlled ledger for one active workflow today. Declare each outcome window before observing results. Record exposure and execution separately.
+
+Do not calculate a success rate until you can identify the exposure, execution, and mature-window denominators.
 
 ## Learning ledger
 
-| Date | Capability | Practice | Evidence | Status |
-|---|---|---|---|---|
-| 2026-12-16 | Path-Leased Worktrees | Not yet performed | None supplied | PENDING |
+| Field | Status |
+|---|---|
+| Lesson read | PENDING |
+| Practice completed | PENDING |
+| Real workflow used | PENDING |
+| Evidence reviewed | PENDING |
+| Measured improvement | UNVERIFIED |
 
-## Sources
+## Further reading
 
-- [Git worktree documentation](https://git-scm.com/docs/git-worktree)
-- [Git merge-tree documentation](https://git-scm.com/docs/git-merge-tree)
+- [The Selective Labels Problem](https://www.cs.cornell.edu/home/kleinber/kdd17-selective.pdf)
+- [Correcting Exposure Bias for Link Recommendation](https://proceedings.mlr.press/v139/gupta21c.html)
+- [Optimal and Adaptive Off-policy Evaluation in Contextual Bandits](https://proceedings.mlr.press/v70/wang17a.html)

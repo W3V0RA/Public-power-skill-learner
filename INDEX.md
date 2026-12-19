@@ -63,4 +63,6 @@ All lesson scenarios are generic, fictional and independently adapted for the pu
 
 | 38 | [State-Delta Contracts for Browser Agents](lessons/038-state-delta-contracts-browser-agents/lesson.md) | `skill/038-state-delta-contracts-browser-agents` | Educational, not practiced |\n\n| 39 | [Atomic Memory Distillation with Expiry](lessons/039-atomic-memory-distillation-expiry/lesson.md) | `skill/039-atomic-memory-distillation-expiry` | Educational, not practiced |\n\n| 40 | [Path-Leased Worktrees for Multi-Agent Coding](lessons/040-path-leased-worktrees/lesson.md) | `skill/040-path-leased-worktrees` | Educational, not practiced |
 
+| 41 | [Exposure-Controlled Outcome Learning](lessons/041-exposure-controlled-outcome-learning/lesson.md) | `skill/041-exposure-controlled-outcome-learning` | Educational, not practiced |
+
 Each branch retains its own lesson. This public index is a curriculum, not a release log for anyone’s private projects. Start with the [interview](docs/INTERVIEW.md) or the local `python3 scripts/interview.py` command.
