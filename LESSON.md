@@ -1,212 +1,192 @@
-# 2026-12-18 | AI Power Skill #41 | Exposure-Controlled Outcome Learning
+# 2026-12-20 | AI Power Skill #42 | Evidence-Bound Contract-Net Dispatch
 
-**Category:** Evaluation; operational analytics; recommendation systems; organizational learning
+**Category:** Multi-agent systems; agent routing; coding workflows; structured decisions
 
 **Practice status:** PENDING / UNVERIFIED
 
 ## Core idea
 
-An AI recommendation should not receive credit or blame for an outcome unless the system knows whether the recommendation was shown, chosen, changed, and executed.
+When several agents could perform a task, do not automatically choose a favorite model or trust the most persuasive proposal. Announce one bounded task, collect comparable bids, eliminate unsafe or unsupported bids, and choose a winner with a decision rule declared in advance.
 
-Exposure-Controlled Outcome Learning records the sequence:
+This pattern adapts the Contract Net Protocol for modern AI work:
 
-`recommendation -> exposure -> decision -> execution -> outcome`
+`announce -> bid or refuse -> gate -> compare -> award -> verify`
 
-The record is useful even before you train a model. It gives operators an honest picture of where recommendations succeed or fail and creates reliable material for later evaluation.
+An award gives one agent a bounded attempt. It does not prove the result is correct and does not grant permission for a consequential action.
 
-## Why ordinary feedback logs mislead
+## Why it matters
 
-Suppose a system creates 200 recommendations. An interface displays 40, users approve 15, and 10 are executed. Four executed actions are followed by a desired result.
+Different agents have different tools, context, cost, latency and reliability. A single default agent can become a hidden bottleneck. It also accumulates more work history simply because it is chosen more often, making future routing increasingly biased toward the same default.
 
-Reporting “four successes” hides the operating funnel. Reporting 4/15 hides the difference between approval and execution. Reporting 4/10 may still overstate causality.
+A bid process makes the allocation decision explicit. It can reduce wasted attempts, expose missing requirements and produce a reusable explanation for why a provider was selected.
 
-The missing states matter:
+## The four contracts
 
-- A recommendation never displayed was not rejected.
-- A displayed recommendation without a decision is pending.
-- An approved recommendation that never ran is not an executed treatment.
-- A materially edited recommendation is not identical to the original.
-- An outcome after execution may still have another cause.
-
-When outcomes are observed only for cases selected by earlier decisions, the data has selective labels. When some options are displayed more often than others, naive learning can reinforce exposure bias.
-
-## The five-part record
-
-### 1. Recommendation
-
-Store an immutable identifier, the subject, the proposed action, source evidence, creation time, and a declared outcome window.
-
-### 2. Exposure
-
-Record when a person or downstream system actually received the recommendation. Generation alone is not exposure.
-
-### 3. Decision
-
-Use explicit states such as:
-
-- pending;
-- accepted;
-- edited;
-- rejected; and
-- deferred.
-
-Do not infer these from missing activity.
-
-### 4. Execution
-
-Record whether the accepted or edited action occurred. Preserve the executed version if the action changed.
-
-### 5. Outcome
-
-Append a sourced receipt with observation time, outcome type, relevant metric, and bounded attribution confidence. Include `no_observed_change` when a mature observation window closes without the target outcome.
-
-## Three denominators
-
-Advanced operators report at least three distinct rates:
-
-| Question | Denominator |
+| Contract | Purpose |
 |---|---|
-| Do users find the recommendations useful? | Recommendations actually exposed |
-| Do accepted recommendations become real work? | Accepted or edited recommendations |
-| Do executed actions correlate with results? | Executed actions with mature observation windows |
+| Task announcement | Defines scope, acceptance, risk, time, cost and forbidden actions |
+| Bid | Declares eligibility, evidence and estimates in a fixed schema |
+| Award | Records the deterministic selection and rejection reasons |
+| Acceptance | Tests the returned artifact independently |
 
-Never publish a percentage without naming its denominator and window.
+Keeping these contracts separate prevents a common error: treating “selected” as “authorized” or “correct.”
 
-## A practical schema
+## What is non-obvious
+
+### Evidence is part of eligibility
+
+A capability label is a claim. A bid should point to verifiable prior outcomes, supported tools, tests or reviewed artifacts relevant to the current task.
+
+### Hard constraints are not preferences
+
+Missing authority, missing capability, excessive risk, scope collision or an impossible deadline makes a bid infeasible. A low price cannot offset these failures.
+
+### Avoid blended-score theater
+
+A weighted sum can let one attractive dimension hide a critical weakness. Use this order instead:
+
+1. reject infeasible bids;
+2. remove a bid if another is no worse on every declared objective and better on at least one;
+3. compare remaining bids by a written priority order; and
+4. use a stable final tie-break.
+
+This is called dominance-aware lexicographic selection. It makes policy visible.
+
+### Input order must not pick the winner
+
+If shuffling a list changes the award, the process is not deterministic. A final tie-break such as an immutable provider identifier prevents accidental order bias.
+
+### No eligible bid is a valid result
+
+If every bid fails, narrow the task, obtain missing evidence, change an explicit constraint or ask a qualified human. Never force an unsafe winner.
+
+## A generic bid schema
 
 ```json
 {
-  "recommendation_id": "rec_demo_17",
-  "subject": {"type": "account", "id": "account_demo_4"},
-  "generated_at": "2026-12-18T15:00:00Z",
-  "evaluation_window_ends_at": "2027-01-18T15:00:00Z",
-  "proposed_action": "prepare a short workflow assessment",
-  "evidence": ["source_receipt_demo_2"]
+  "task": {
+    "id": "repair-demo",
+    "required_capabilities": ["python", "testing"],
+    "required_paths": ["src/demo", "tests/demo"],
+    "max_risk": 20,
+    "max_duration_minutes": 90,
+    "max_cost_units": 8
+  },
+  "bid": {
+    "agent": "agent-a",
+    "capabilities": ["python", "testing"],
+    "capability_evidence": {
+      "python": ["reviewed-artifact-7"],
+      "testing": ["verified-run-12"]
+    },
+    "proposed_paths": ["src/demo", "tests/demo"],
+    "verified_successes": 2,
+    "risk": 8,
+    "duration_minutes": 60,
+    "cost_units": 4
+  }
 }
 ```
 
-After exposure:
+Evidence references are verified by the coordinator. Agents do not certify their own success records.
 
-```json
-{
-  "recommendation_id": "rec_demo_17",
-  "exposed_at": "2026-12-18T16:00:00Z",
-  "decision": "edited",
-  "decided_at": "2026-12-18T16:05:00Z",
-  "executed_at": "2026-12-18T16:20:00Z",
-  "executed_action": "research the workflow before preparing an assessment"
-}
-```
-
-Outcome receipt:
-
-```json
-{
-  "recommendation_id": "rec_demo_17",
-  "idempotency_key": "calendar:demo_event_8",
-  "outcome": "meeting_booked",
-  "observed_at": "2026-12-22T14:00:00Z",
-  "attribution_confidence": 0.55,
-  "evidence": [{"system": "calendar", "event": "demo_event_8"}]
-}
-```
-
-Attribution confidence is an operating judgment, not proof that the recommendation caused the result.
-
-## Typical versus advanced operation
+## Typical versus advanced use
 
 | Typical | Advanced |
 |---|---|
-| Save generated answers | Preserve immutable recommendations and evidence |
-| Assume generation equals exposure | Record exposure separately |
-| Treat missing activity as rejection | Preserve pending and unexposed states |
-| Track approvals | Track edits and actual execution |
-| Save only wins | Close mature windows with explicit non-events |
-| Credit the nearest prior action | Attach evidence and cautious attribution |
-| Pool every customer | Enforce tenant-scoped references and policies |
-| Overwrite corrected outcomes | Append idempotent correction receipts |
-| Retrain immediately | Audit coverage and selection bias first |
+| Use one default model | Invite bids from currently eligible providers |
+| Compare free-form prose | Require one bid schema |
+| Trust reputation | Verify task-relevant evidence |
+| Use a single weighted score | Gate, prune dominated bids, then rank priorities |
+| Let the agent choose scope | Pin exact systems, paths and forbidden actions |
+| Give tools immediately | Grant tools only after the award and policy check |
+| Accept a completion message | Test the returned artifact independently |
+| Retry without a limit | Bound attempts and rebid when facts change |
 
 ## Immediate applications
 
-### Sales recommendations
-
-Track which suggested accounts and next actions were displayed, selected, executed, and followed by replies, meetings, opportunities, or revenue.
-
-### Support and operations
-
-Separate recommended resolutions from those the operator actually used. Record whether the issue resolved inside the declared window.
-
 ### Coding agents
 
-Treat proposed fixes as recommendations. Exposure is review, decision is approval or edit, execution is merge or deployment, and outcome is the verified change in system behavior.
+Announce a small issue with exact files and tests. Require evidence of relevant work, reject overlapping workspace scopes, award one isolated branch and verify the exact returned commit.
 
-### Executive decisions
+### Research
 
-Record the recommendation, evidence, decision, review date, and eventual result before hindsight changes the narrative.
+Require source access, freshness, coverage and citation constraints. A fast agent without the required source access is not eligible.
+
+### Sales operations
+
+Separate research, drafting, approval and sending. An agent may bid on drafting without being eligible to execute communication.
+
+### Browser automation
+
+Require the correct authenticated surface, a state-change contract and a rollback path. Visual skill does not override authorization.
+
+### Executive work
+
+Allow a human bid when the task requires judgment or accountability that should not be delegated.
 
 ## Tool/Plugin Opportunity
 
-**Existing operational database plus authorized connectors**
+**A connected code repository plus an agent orchestrator**
 
-- **Unlocks:** recommendation records can be joined to verified events from a work tracker, calendar, communication system, payment platform, or code repository.
-- **Setup:** the database needs stable identifiers, tenant boundaries, idempotency rules, and explicit connector authorization. A new paid analytics product is not required.
-- **Concrete use case:** connect an exposed and edited account recommendation to a verified calendar booking while preserving that the relationship is attribution—not proven causation.
+- **Unlocks:** current artifacts and test receipts can support bids; the winner can receive an isolated branch and bounded workspace; returned commits can be independently checked.
+- **Setup:** connect only repositories and agent runners that the operator is authorized to use. No new paid product is required for the bid contract itself.
+- **Concrete use case:** invite two coding agents to bid on the same repair, reject a scope collision, choose one deterministic attempt and test its returned branch before acceptance.
 
-Do not ingest unrestricted connector activity. Convert relevant events into typed, source-stamped receipts.
+The bid selector should remain provider-neutral. Tools may change; the decision contract should not.
 
 ## Practice reps
 
-### Rep 1 — Label historical recommendations
+### Rep 1 — Write one task announcement
 
-Select ten past recommendations and classify each as unexposed, pending, accepted, edited, rejected, deferred, executed, or outcome observed.
+Convert a vague request into one deliverable, exact scope, acceptance tests, forbidden actions, constraints and eligibility evidence.
 
-**Pass:** missing activity is never automatically called rejection.
+**Pass:** independent reviewers can agree whether a bid is feasible.
 
-### Rep 2 — Calculate three funnels
+### Rep 2 — Compare three bids
 
-For one workflow, calculate exposure rate, execution rate among accepted/edited actions, and mature-window outcome rate.
+Create three fictional bids. Reject one by a hard gate. Identify dominated bids and choose among the frontier using a fixed priority order.
 
-**Pass:** every rate names its denominator and observation window.
+**Pass:** shuffling the bids does not change the award.
 
-### Rep 3 — Run a real five-record ledger
+### Rep 3 — Run a bid-only real exercise
 
-Before acting on five current recommendations, assign identifiers and outcome windows. Record every state transition and append a sourced outcome or explicit non-event when each window matures.
+For one active project task, request the same structured bid from two eligible agents. Verify evidence and create an award receipt, but do not authorize execution.
 
-**Pass:** the final record distinguishes the original recommendation from any edited and executed action.
+**Pass:** every accepted claim has evidence and every rejection has a machine-readable reason.
 
-### Rep 4 — Compare two policies carefully
+### Rep 4 — End-to-end coding handoff
 
-Compare two recommendation strategies using only exposed cases and mature windows. Identify where exposure or execution differs before interpreting outcome rates.
+Award one coding task, issue an isolated path scope, collect the exact branch head and independently run the acceptance tests.
 
-**Pass:** raw success totals alone cannot determine the winner.
+**Pass:** award, authorization and acceptance remain separate receipts.
 
 ## Retention check
 
-How does this extend counterfactual testing? A successful executed action still does not reveal what would have happened under another action or no action.
+How does this differ from a capability graph? The graph identifies relevant capabilities and dependencies; bidding chooses among available providers for one bounded task.
 
-How does it extend evidence-chain auditing? The outcome receipt must identify the external observation that supports the label.
+Why is an award not an approval? Comparative eligibility does not confer authority for an external or irreversible action.
 
-How does it extend path-scoped ownership? A recommendation must be explicitly eligible to influence an outcome before it enters the learning denominator.
+How does it extend path-leased worktrees? Bidding chooses the agent; a path lease then protects its repository scope.
 
 ## Daily challenge
 
-Build a five-row exposure-controlled ledger for one active workflow today. Declare each outcome window before observing results. Record exposure and execution separately.
+Run one bid-only dispatch today. Write a task contract, collect two structured bids, verify the references and produce an award or `no_eligible_bid` result.
 
-Do not calculate a success rate until you can identify the exposure, execution, and mature-window denominators.
+Do not authorize execution during this first rep. Practice the allocation decision itself.
 
 ## Learning ledger
 
 | Field | Status |
 |---|---|
 | Lesson read | PENDING |
-| Practice completed | PENDING |
-| Real workflow used | PENDING |
-| Evidence reviewed | PENDING |
+| Bid contract written | PENDING |
+| Two bids compared | PENDING |
+| Evidence verified | PENDING |
+| Real task dispatched | PENDING |
 | Measured improvement | UNVERIFIED |
 
 ## Further reading
 
-- [The Selective Labels Problem](https://www.cs.cornell.edu/home/kleinber/kdd17-selective.pdf)
-- [Correcting Exposure Bias for Link Recommendation](https://proceedings.mlr.press/v139/gupta21c.html)
-- [Optimal and Adaptive Off-policy Evaluation in Contextual Bandits](https://proceedings.mlr.press/v70/wang17a.html)
+- [FIPA Contract Net Interaction Protocol Specification](https://www.eecis.udel.edu/~decker/courses/886f04/pubs/FIPA-ips.pdf#page=27)
+- [The Contract Net Protocol: High-Level Communication and Control in a Distributed Problem Solver](https://www.reidgsmith.com/The_Contract_Net_Protocol_Dec-1980.pdf)

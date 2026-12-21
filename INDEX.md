@@ -65,4 +65,6 @@ All lesson scenarios are generic, fictional and independently adapted for the pu
 
 | 41 | [Exposure-Controlled Outcome Learning](lessons/041-exposure-controlled-outcome-learning/lesson.md) | `skill/041-exposure-controlled-outcome-learning` | Educational, not practiced |
 
+| 42 | [Evidence-Bound Contract-Net Dispatch](lessons/042-evidence-bound-contract-net-dispatch/lesson.md) | `skill/042-evidence-bound-contract-net-dispatch` | Educational, not practiced |
+
 Each branch retains its own lesson. This public index is a curriculum, not a release log for anyone’s private projects. Start with the [interview](docs/INTERVIEW.md) or the local `python3 scripts/interview.py` command.
