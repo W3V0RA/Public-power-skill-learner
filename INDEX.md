@@ -67,4 +67,4 @@ All lesson scenarios are generic, fictional and independently adapted for the pu
 
 | 42 | [Evidence-Bound Contract-Net Dispatch](lessons/042-evidence-bound-contract-net-dispatch/lesson.md) | `skill/042-evidence-bound-contract-net-dispatch` | Educational, not practiced |
 
-Each branch retains its own lesson. This public index is a curriculum, not a release log for anyone’s private projects. Start with the [interview](docs/INTERVIEW.md) or the local `python3 scripts/interview.py` command.
+| 43 | [Critical-Path Agent Wave Scheduling](lessons/043-critical-path-agent-wave-scheduling/lesson.md) | `skill/043-critical-path-agent-wave-scheduling` | Educational, not practiced |\n\nEach branch retains its own lesson. This public index is a curriculum, not a release log for anyone’s private projects. Start with the [interview](docs/INTERVIEW.md) or the local `python3 scripts/interview.py` command.
