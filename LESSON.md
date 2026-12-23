@@ -1,192 +1,180 @@
-# 2026-12-20 | AI Power Skill #42 | Evidence-Bound Contract-Net Dispatch
+# 2026-12-22 | AI Power Skill #43 | Critical-Path Agent Wave Scheduling
 
-**Category:** Multi-agent systems; agent routing; coding workflows; structured decisions
+**Category:** Multi-agent coordination; workflow automation; scheduling; structured decisions
 
 **Practice status:** PENDING / UNVERIFIED
 
 ## Core idea
 
-When several agents could perform a task, do not automatically choose a favorite model or trust the most persuasive proposal. Announce one bounded task, collect comparable bids, eliminate unsafe or unsupported bids, and choose a winner with a decision rule declared in advance.
+Having several agents does not automatically create useful parallelism. Once tasks have been assigned, a coordinator still needs to decide which ready tasks should start together.
 
-This pattern adapts the Contract Net Protocol for modern AI work:
+Critical-Path Agent Wave Scheduling uses a task dependency graph, effort estimates and resource conflicts to make that decision. It prioritizes the ready task with the longest chain of remaining work, then fills unused worker capacity with tasks that can safely run at the same time.
 
-`announce -> bid or refuse -> gate -> compare -> award -> verify`
+`validate -> rank -> fill a safe wave -> observe completion -> re-plan`
 
-An award gives one agent a bounded attempt. It does not prove the result is correct and does not grant permission for a consequential action.
+The generated wave is a plan. It is not permission to send messages, edit production data, deploy code or take another consequential action.
+
+## What the capability is
+
+Represent work as a directed acyclic graph (DAG). Each task contains:
+
+- dependencies that must finish first;
+- an estimated duration;
+- an assigned worker, when applicable; and
+- resources that cannot overlap, such as file paths or one authenticated session.
+
+For each task, calculate the length of its longest remaining successor chain. A ready task with 10 minutes of work followed by 60 minutes downstream is more schedule-critical than an independent 20-minute leaf task.
+
+At each task-completion event, select the highest-criticality ready work that fits the capacity and conflict rules. Repeat until all work is complete.
+
+This approach builds on classic list scheduling for precedence-constrained tasks and on rank-based scheduling research. Its purpose in agent work is not to prove an optimal solution; it is to produce a low-overhead, deterministic and auditable plan.
 
 ## Why it matters
 
-Different agents have different tools, context, cost, latency and reliability. A single default agent can become a hidden bottleneck. It also accumulates more work history simply because it is chosen more often, making future routing increasingly biased toward the same default.
+Naive agent parallelism creates several recurring failures:
 
-A bid process makes the allocation decision explicit. It can reduce wasted attempts, expose missing requirements and produce a reusable explanation for why a provider was selected.
+- quick but unimportant work occupies every worker;
+- dependent tasks begin before their inputs exist;
+- two coding agents modify overlapping directories;
+- one specialist is assigned to two simultaneous tasks;
+- a static plan remains in force after estimates become wrong; and
+- high utilization hides a slow objective completion time.
 
-## The four contracts
+The key distinction is **resource utilization versus makespan**. Keeping all agents busy can still delay the final result. The schedule should protect the longest chain to completion.
 
-| Contract | Purpose |
-|---|---|
-| Task announcement | Defines scope, acceptance, risk, time, cost and forbidden actions |
-| Bid | Declares eligibility, evidence and estimates in a fixed schema |
-| Award | Records the deterministic selection and rejection reasons |
-| Acceptance | Tests the returned artifact independently |
+## What makes it non-obvious
 
-Keeping these contracts separate prevents a common error: treating “selected” as “authorized” or “correct.”
+### A dependency graph does not allocate capacity
 
-## What is non-obvious
+A legal topological order says what may follow what. It does not decide concurrency under a worker limit.
 
-### Evidence is part of eligibility
+### An assigned agent should not start automatically
 
-A capability label is a claim. A bid should point to verifiable prior outcomes, supported tools, tests or reviewed artifacts relevant to the current task.
+Assignment answers who is eligible. Scheduling answers when the attempt belongs in the active wave. Authorization remains a separate decision.
 
-### Hard constraints are not preferences
+### Shortest-first is not objective-first
 
-Missing authority, missing capability, excessive risk, scope collision or an impossible deadline makes a bid infeasible. A low price cannot offset these failures.
+Finishing many small tasks feels productive but may leave the bottleneck untouched. Rank work by downstream consequences, not only by local duration.
 
-### Avoid blended-score theater
+### Conflicts are broader than dependencies
 
-A weighted sum can let one attractive dimension hide a critical weakness. Use this order instead:
+Two independent tasks can still collide on a directory, an account, a browser session, a database lock or the same human approver. Model those constraints explicitly.
 
-1. reject infeasible bids;
-2. remove a bid if another is no worse on every declared objective and better on at least one;
-3. compare remaining bids by a written priority order; and
-4. use a stable final tie-break.
+### Re-planning is normal
 
-This is called dominance-aware lexicographic selection. It makes policy visible.
+Duration estimates are hypotheses. Recompute the remaining schedule when a task finishes, fails or changes scope.
 
-### Input order must not pick the winner
+### Determinism improves trust
 
-If shuffling a list changes the award, the process is not deterministic. A final tie-break such as an immutable provider identifier prevents accidental order bias.
-
-### No eligible bid is a valid result
-
-If every bid fails, narrow the task, obtain missing evidence, change an explicit constraint or ask a qualified human. Never force an unsafe winner.
-
-## A generic bid schema
-
-```json
-{
-  "task": {
-    "id": "repair-demo",
-    "required_capabilities": ["python", "testing"],
-    "required_paths": ["src/demo", "tests/demo"],
-    "max_risk": 20,
-    "max_duration_minutes": 90,
-    "max_cost_units": 8
-  },
-  "bid": {
-    "agent": "agent-a",
-    "capabilities": ["python", "testing"],
-    "capability_evidence": {
-      "python": ["reviewed-artifact-7"],
-      "testing": ["verified-run-12"]
-    },
-    "proposed_paths": ["src/demo", "tests/demo"],
-    "verified_successes": 2,
-    "risk": 8,
-    "duration_minutes": 60,
-    "cost_units": 4
-  }
-}
-```
-
-Evidence references are verified by the coordinator. Agents do not certify their own success records.
+Use an explicit priority order and a stable tie-break. Shuffling input data should not change a schedule when the facts are unchanged.
 
 ## Typical versus advanced use
 
-| Typical | Advanced |
+| Typical coordination | Advanced wave scheduling |
 |---|---|
-| Use one default model | Invite bids from currently eligible providers |
-| Compare free-form prose | Require one bid schema |
-| Trust reputation | Verify task-relevant evidence |
-| Use a single weighted score | Gate, prune dominated bids, then rank priorities |
-| Let the agent choose scope | Pin exact systems, paths and forbidden actions |
-| Give tools immediately | Grant tools only after the award and policy check |
-| Accept a completion message | Test the returned artifact independently |
-| Retry without a limit | Bound attempts and rebid when facts change |
+| Launch all ready tasks | Launch the highest-criticality safe subset |
+| Optimize visible busyness | Optimize objective completion time |
+| Ignore shared resources | Declare path, identity and tool conflicts |
+| Follow array order | Use ranked priorities and stable tie-breaks |
+| Keep one initial plan | Re-plan from observed completions |
+| Treat a schedule as permission | Apply authorization and approval separately |
+| Claim the best schedule | State that the result is a heuristic |
+
+## A small example
+
+Suppose two workers can execute four tasks:
+
+| Task | Duration | Depends on | Resource |
+|---|---:|---|---|
+| Source check | 10 | — | `research` |
+| Fixture | 20 | — | `tests/demo` |
+| Implementation | 30 | Source check | `src/demo` |
+| Verification | 15 | Implementation | `src/demo` |
+
+The source check has 55 minutes of remaining chain length. The fixture has only 20. Start both with two workers, but when the source check completes, implementation can start only if its resource does not conflict with active work. Verification waits for implementation and also shares its resource, so it cannot overlap.
 
 ## Immediate applications
 
-### Coding agents
+### Coding
 
-Announce a small issue with exact files and tests. Require evidence of relevant work, reject overlapping workspace scopes, award one isolated branch and verify the exact returned commit.
+Schedule independent repository work in parallel while serializing ancestor/descendant path scopes. Issue branch or path grants only when a task enters the active wave.
 
 ### Research
 
-Require source access, freshness, coverage and citation constraints. A fast agent without the required source access is not eligible.
+Prioritize source collection that unlocks analysis and review. Run independent collection tasks in spare capacity.
 
 ### Sales operations
 
-Separate research, drafting, approval and sending. An agent may bid on drafting without being eligible to execute communication.
+Parallelize account research, but keep qualification, compliance review and sending approval in the required order. Treat one outbound identity as a scarce resource.
 
-### Browser automation
+### Browser workflows
 
-Require the correct authenticated surface, a state-change contract and a rollback path. Visual skill does not override authorization.
+Do not let two tasks compete for one authenticated profile or mutate the same page state simultaneously.
 
-### Executive work
+### Founder workflows
 
-Allow a human bid when the task requires judgment or accountability that should not be delegated.
+Model tasks that require the founder as a constrained resource. This reveals where delegation is blocked by an approval, not by a lack of agents.
 
 ## Tool/Plugin Opportunity
 
-**A connected code repository plus an agent orchestrator**
+**A coding agent with a connected source repository**
 
-- **Unlocks:** current artifacts and test receipts can support bids; the winner can receive an isolated branch and bounded workspace; returned commits can be independently checked.
-- **Setup:** connect only repositories and agent runners that the operator is authorized to use. No new paid product is required for the bid contract itself.
-- **Concrete use case:** invite two coding agents to bid on the same repair, reject a scope collision, choose one deterministic attempt and test its returned branch before acceptance.
+- **Unlocks:** current dependency and path evidence, isolated branches, dry-run schedule receipts and exact verification of returned commits.
+- **Setup:** requires an authorized repository connection. The scheduling logic itself can be a local script and does not require a new paid service.
+- **Concrete use case:** schedule three awarded coding tasks across two workers, prevent overlapping path scopes and test each returned branch independently.
 
-The bid selector should remain provider-neutral. Tools may change; the decision contract should not.
+An event or queue platform can later trigger re-planning when work finishes. Add that only after the dry-run contract is tested.
 
 ## Practice reps
 
-### Rep 1 — Write one task announcement
+### Rep 1 — Rank a task graph
 
-Convert a vague request into one deliverable, exact scope, acceptance tests, forbidden actions, constraints and eligibility evidence.
+Draw six tasks with dependencies and durations. Calculate each longest remaining path and identify the first two-worker wave.
 
-**Pass:** independent reviewers can agree whether a bid is feasible.
+**Pass:** all selected tasks are ready, and the most critical ready task starts.
 
-### Rep 2 — Compare three bids
+### Rep 2 — Add conflicts
 
-Create three fictional bids. Reject one by a hard gate. Identify dominated bids and choose among the frontier using a fixed priority order.
+Give two ready tasks the same directory and two others the same worker. Produce a schedule without overlapping either resource.
 
-**Pass:** shuffling the bids does not change the award.
+**Pass:** the conflict rule—not a fake dependency—explains every delay.
 
-### Rep 3 — Run a bid-only real exercise
+### Rep 3 — Dry-run a real project
 
-For one active project task, request the same structured bid from two eligible agents. Verify evidence and create an award receipt, but do not authorize execution.
+Use a current four-to-eight-task objective. Declare dependencies, estimates, assigned workers and resources. Generate the schedule twice with shuffled input.
 
-**Pass:** every accepted claim has evidence and every rejection has a machine-readable reason.
+**Pass:** both results match exactly, and no action is executed.
 
-### Rep 4 — End-to-end coding handoff
+### Rep 4 — Re-plan from evidence
 
-Award one coding task, issue an isolated path scope, collect the exact branch head and independently run the acceptance tests.
+In an isolated environment, record actual completion times and rebuild the remaining plan after every event.
 
-**Pass:** award, authorization and acceptance remain separate receipts.
+**Pass:** successors never start early, resources never overlap and the final report separates estimated from measured makespan.
 
 ## Retention check
 
-How does this differ from a capability graph? The graph identifies relevant capabilities and dependencies; bidding chooses among available providers for one bounded task.
-
-Why is an award not an approval? Comparative eligibility does not confer authority for an external or irreversible action.
-
-How does it extend path-leased worktrees? Bidding chooses the agent; a path lease then protects its repository scope.
+1. How is wave scheduling different from provider bidding? Bidding selects an eligible worker; scheduling allocates start time and concurrent capacity.
+2. When should a path lease be granted? When the task is about to start, not when it is merely added to the graph.
+3. Why is a schedule not an approval? It describes order and resources, not authority for a consequential action.
 
 ## Daily challenge
 
-Run one bid-only dispatch today. Write a task contract, collect two structured bids, verify the references and produce an award or `no_eligible_bid` result.
+Create one two-worker dry-run receipt for an active objective today. Include dependencies, duration estimates, longest-remaining-path ranks, resource claims, the first wave and a reason for every task that waits. Shuffle the inputs and confirm the first wave is unchanged.
 
-Do not authorize execution during this first rep. Practice the allocation decision itself.
+Do not execute the schedule during this rep.
 
 ## Learning ledger
 
-| Field | Status |
+| Evidence | Status |
 |---|---|
 | Lesson read | PENDING |
-| Bid contract written | PENDING |
-| Two bids compared | PENDING |
-| Evidence verified | PENDING |
-| Real task dispatched | PENDING |
-| Measured improvement | UNVERIFIED |
+| Six-task graph ranked | PENDING |
+| Resource conflicts modeled | PENDING |
+| Input-order test passed | PENDING |
+| Real dry-run completed | PENDING |
+| Measured cycle-time improvement | UNVERIFIED |
 
 ## Further reading
 
-- [FIPA Contract Net Interaction Protocol Specification](https://www.eecis.udel.edu/~decker/courses/886f04/pubs/FIPA-ips.pdf#page=27)
-- [The Contract Net Protocol: High-Level Communication and Control in a Distributed Problem Solver](https://www.reidgsmith.com/The_Contract_Net_Protocol_Dec-1980.pdf)
+- [R. L. Graham, “Bounds for Certain Multiprocessing Anomalies,” 1966](https://doi.org/10.1002/j.1538-7305.1966.tb01709.x)
+- [H. Topcuoglu, S. Hariri and M.-Y. Wu, “Performance-Effective and Low-Complexity Task Scheduling for Heterogeneous Computing,” 2002](https://doi.org/10.1109/71.993206)
